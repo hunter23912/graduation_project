@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DANN 结构</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #f8f9fb;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: -apple-system, "PingFang SC", sans-serif;
+        color: #2c3e50;
+      }
+      .diagram {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .box {
+        border-radius: 10px;
+        padding: 12px 32px;
+        text-align: center;
+        font-size: 0.95rem;
+        font-weight: 600;
+        transition: filter 0.2s;
+      }
+      .box:hover {
+        filter: brightness(0.96);
+      }
+      .arrow {
+        width: 1.5px;
+        height: 24px;
+        background: #cbd5e1;
+        position: relative;
+      }
+      .arrow::after {
+        content: "";
+        position: absolute;
+        bottom: -3px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid #cbd5e1;
+      }
+      .b1 {
+        background: #f0f7ff;
+        color: #2563eb;
+        border: 1.5px solid #93c5fd;
+      }
+      .b2 {
+        background: #fffbeb;
+        color: #b45309;
+        border: 1.5px solid #fbbf24;
+      }
+      .b3 {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1.5px solid #fca5a5;
+      }
+      .b4 {
+        background: #faf5ff;
+        color: #7c3aed;
+        border: 1.5px solid #c4b5fd;
+      }
+      .b5 {
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1.5px solid #86efac;
+      }
+      .fork-svg {
+        display: block;
+      }
+      .branches {
+        display: flex;
+        width: 320px;
+      }
+      .branch {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .small {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        margin: 4px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="diagram">
+      <div class="box b1">输入EEG数据</div>
+      <div class="arrow"></div>
+      <div class="box b2">共享特征提取器 CFE</div>
+
+      <!-- SVG精确控制分叉坐标 -->
+      <svg class="fork-svg" width="320" height="48" viewBox="0 0 320 48">
+        <line
+          x1="160"
+          y1="0"
+          x2="160"
+          y2="18"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <line
+          x1="80"
+          y1="18"
+          x2="240"
+          y2="18"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <line
+          x1="80"
+          y1="18"
+          x2="80"
+          y2="44"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <polygon points="76,40 84,40 80,47" fill="#cbd5e1" />
+        <line
+          x1="240"
+          y1="18"
+          x2="240"
+          y2="44"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <polygon points="236,40 244,40 240,47" fill="#cbd5e1" />
+      </svg>
+
+      <div class="branches">
+        <div class="branch">
+          <div class="box b3">分类器</div>
+          <div class="arrow"></div>
+          <div class="box b3">情绪标签</div>
+        </div>
+        <div class="branch">
+          <div class="small">梯度反转层GRL</div>
+          <div class="box b4">域判别器</div>
+          <div class="arrow"></div>
+          <div class="box b5">源域/目标域</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ConformerLite</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #f8f9fb;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: -apple-system, "PingFang SC", sans-serif;
+        color: #2c3e50;
+      }
+      .diagram {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+      }
+      .box {
+        border-radius: 10px;
+        padding: 12px 36px;
+        text-align: center;
+        font-size: 0.95rem;
+        font-weight: 600;
+        transition: filter 0.2s;
+      }
+      .box:hover {
+        filter: brightness(0.96);
+      }
+      .arrow {
+        width: 1.5px;
+        height: 24px;
+        background: #cbd5e1;
+        position: relative;
+      }
+      .arrow::after {
+        content: "";
+        position: absolute;
+        bottom: -3px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid #cbd5e1;
+      }
+      .b1 {
+        background: #f0f7ff;
+        color: #2563eb;
+        border: 1.5px solid #93c5fd;
+      }
+      .b2 {
+        background: #fffbeb;
+        color: #b45309;
+        border: 1.5px solid #fbbf24;
+      }
+      .b3 {
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1.5px solid #86efac;
+      }
+      .b4 {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1.5px solid #fca5a5;
+      }
+      .b5 {
+        background: #faf5ff;
+        color: #7c3aed;
+        border: 1.5px solid #c4b5fd;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="diagram">
+      <div class="box b1">输入EEG数据</div>
+      <div class="arrow"></div>
+      <div class="box b2">CNN卷积层</div>
+      <div class="arrow"></div>
+      <div class="box b3">Transformer注意力层</div>
+      <div class="arrow"></div>
+      <div class="box b4">全连接分类头</div>
+      <div class="arrow"></div>
+      <div class="box b5">输出情绪标签</div>
+    </div>
+  </body>
+</html>

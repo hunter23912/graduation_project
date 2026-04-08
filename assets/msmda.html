@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MSAMDAERNet 结构</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #f8f9fb;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: -apple-system, "PingFang SC", sans-serif;
+        color: #2c3e50;
+        padding: 40px 16px;
+      }
+      .diagram {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .box {
+        border-radius: 10px;
+        padding: 10px 24px;
+        text-align: center;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: filter 0.2s;
+      }
+      .box:hover {
+        filter: brightness(0.96);
+      }
+      .arrow {
+        width: 1.5px;
+        height: 22px;
+        background: #cbd5e1;
+        position: relative;
+      }
+      .arrow::after {
+        content: "";
+        position: absolute;
+        bottom: -3px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid #cbd5e1;
+      }
+      .b1 {
+        background: #f0f7ff;
+        color: #2563eb;
+        border: 1.5px solid #93c5fd;
+      }
+      .b2 {
+        background: #fffbeb;
+        color: #b45309;
+        border: 1.5px solid #fbbf24;
+      }
+      .b3 {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1.5px solid #fca5a5;
+      }
+      .b4 {
+        background: #faf5ff;
+        color: #7c3aed;
+        border: 1.5px solid #c4b5fd;
+      }
+      .b5 {
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1.5px solid #86efac;
+      }
+      .fork-svg {
+        display: block;
+      }
+      .branches {
+        display: flex;
+      }
+      .branch {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .small {
+        font-size: 0.65rem;
+        color: #94a3b8;
+        margin: 3px 0;
+      }
+      .dashed {
+        border-style: dashed;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="diagram">
+      <div class="branches" style="width: 600px">
+        <div class="branch"><div class="box b1">源域数据</div></div>
+        <div class="branch"><div class="box b1">目标域数据</div></div>
+      </div>
+      <svg class="fork-svg" width="600" height="44" viewBox="0 0 600 44">
+        <line
+          x1="150"
+          y1="0"
+          x2="150"
+          y2="16"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <line
+          x1="450"
+          y1="0"
+          x2="450"
+          y2="16"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <line
+          x1="150"
+          y1="16"
+          x2="450"
+          y2="16"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <line
+          x1="300"
+          y1="16"
+          x2="300"
+          y2="40"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <polygon points="296,36 304,36 300,43" fill="#cbd5e1" />
+      </svg>
+
+      <div class="box b2">共享特征提取器 CFE</div>
+
+      <svg class="fork-svg" width="600" height="50" viewBox="0 0 600 50">
+        <line
+          x1="300"
+          y1="0"
+          x2="300"
+          y2="20"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <line
+          x1="100"
+          y1="20"
+          x2="500"
+          y2="20"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <line
+          x1="100"
+          y1="20"
+          x2="100"
+          y2="46"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <polygon points="96,42 104,42 100,49" fill="#cbd5e1" />
+        <line
+          x1="300"
+          y1="20"
+          x2="300"
+          y2="46"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <polygon points="296,42 304,42 300,49" fill="#cbd5e1" />
+        <line
+          x1="500"
+          y1="20"
+          x2="500"
+          y2="46"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <polygon points="496,42 504,42 500,49" fill="#cbd5e1" />
+      </svg>
+
+      <div class="branches" style="width: 600px; gap: 20px">
+        <div class="branch">
+          <div class="small">域 1</div>
+          <div class="box b4">域特定提取器₁</div>
+          <div class="arrow"></div>
+          <div class="box b3">域特定分类器₁</div>
+        </div>
+        <div class="branch">
+          <div class="small">域 2</div>
+          <div class="box b4">域特定提取器₂</div>
+          <div class="arrow"></div>
+          <div class="box b3">域特定分类器₂</div>
+        </div>
+        <div class="branch">
+          <div class="small">域 K</div>
+          <div class="box b4">域特定提取器_K</div>
+          <div class="arrow"></div>
+          <div class="box b3">域特定分类器_K</div>
+        </div>
+      </div>
+
+      <svg class="fork-svg" width="600" height="44" viewBox="0 0 600 44">
+        <line
+          x1="100"
+          y1="0"
+          x2="100"
+          y2="16"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <line
+          x1="300"
+          y1="0"
+          x2="300"
+          y2="16"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <line
+          x1="500"
+          y1="0"
+          x2="500"
+          y2="16"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <line
+          x1="100"
+          y1="16"
+          x2="500"
+          y2="16"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <line
+          x1="300"
+          y1="16"
+          x2="300"
+          y2="40"
+          stroke="#cbd5e1"
+          stroke-width="1.5"
+        />
+        <polygon points="296,36 304,36 300,43" fill="#cbd5e1" />
+      </svg>
+
+      <div class="branches" style="width: 600px">
+        <div class="branch">
+          <div class="box b3">分类损失</div>
+        </div>
+        <div class="branch">
+          <div class="box b4 dashed">MMD 对齐损失</div>
+        </div>
+        <div class="branch">
+          <div class="box b5 dashed">判别损失</div>
+        </div>
+      </div>
+
+      <div class="arrow"></div>
+      <div class="box b5">求均值得到情绪标签</div>
+    </div>
+  </body>
+</html>
