@@ -22,41 +22,41 @@
 
 ### 大体内容
 
-- 参考2021年的论文`eeg_conformer`模型进行了复现。
-  - 主题结构是CNN神经网络 + Transformer + 全连接层分类头模型。
-  - 模型代码[conformerlite.py](../conformerlite.py)
-  - 训练代码[conformerlite_test.py](../conformerlite_test.py)
-  - 数据集划分方式[data_loader.py](../data_loader.py)
+- 参考 [EEG Conformer](https://doi.org/10.1109/TNSRE.2022.3230250) 实现了轻量版本。
+  - 主体结构是CNN神经网络 + Transformer + 全连接层分类头模型。
+  - 模型代码[conformerlite.py](./conformerlite.py)
+  - 训练代码[conformerlite_test.py](./conformerlite_test.py)
+  - 数据集划分方式[data_loader.py](./data_loader.py)
   - 根据原论文源码，进行了被试依赖的一个trial内的训练集和验证集划分。
-    - 一个session数据15个trial进行5折划分，取1折为验证集，剩余4折为训练集。
+    - 在每个 trial 内划分 5 折，再把各 trial 对应的训练片段和验证片段分别合并。
   - 复现结果：15个sub大多达到了95%准确率左右。
   - 但是该模型进行跨被试实验平均准确率只有50~60%多。模型过拟合严重，多次改进无果。所以参考了另外的模型进行了跨被试实验。
 - 跨被试实验部分：主要采用域适应方法，进行不同域的对齐，从而提高模型跨被试的泛化能力。
   - 采用对抗器的策略，并将数据改为DE特征，DE特征相比原始EEG时间序列，消除了高维噪声，更能代表被试者的情绪特征。
-  - 模型主题结构：多层感知机作为特征提取层，全连接层作为分类头，一个域判别器（多层感知机结构）用于区分源域和目标域。输入的DE特征，经过特征提取层后，分别进入了两个分支：
+  - 模型主体结构：多层感知机作为特征提取层，全连接层作为分类头，一个域判别器（多层感知机结构）用于区分源域和目标域。输入的DE特征，经过特征提取层后，分别进入了两个分支：
     1. 常规分类头。
     2. 梯度反转层，然后经过了域判别器层。
        所以包含了情绪分类结果和域分类结果。实际反向传播梯度更新时，经过GRL梯度反转层后，模型权重随着梯度反向更新，目的是让判别器无法区分源域和目标域，达到域适应目的，从而提高跨被试的识别准确率。
-  - 模型代码[dann.py](../dann.py)
-  - 实际训练和评估代码[dann_test.py](../dann_test.py)
+  - 模型代码[dann.py](./dann.py)
+  - 实际训练和评估代码[dann_test.py](./dann_test.py)
 - 另一个跨被试实验模型参考：
-  - dann模型主要通过：GRL梯度反转层， 来反转梯度，进行域适应。创新使用了dan_mmd模型，根据mmd最大平均损失来衡量源域和目标域的对齐情况。
-  - 模型代码[dan_mmd.py](../dan_mmd.py)
-  - 训练代码[dan_mmd_test.py](../dan_mmd_test.py)
+  - dann模型主要通过：GRL梯度反转层， 来反转梯度，进行域适应。DAN-MMD 则通过最大均值差异（MMD）衡量两个域的特征分布差异。
+  - 模型代码[dan_mmd.py](./dan_mmd.py)
+  - 训练代码[dan_mmd_test.py](./dan_mmd_test.py)
 - 这两个跨被试模型都取得了不错的效果，loso平均准确率在85%左右。
 
 ### 数据收集与处理
 
-- 数据集划分方式[data_loader.py](../data_loader.py)，是针对原始eeg时间序列进行的多种不同数据划分方式。包括cross trial，cross sub, cross session, inner trial等划分方式，不一定全用到了。
+- 数据集划分方式[data_loader.py](./data_loader.py)，是针对原始eeg时间序列进行的多种不同数据划分方式。包括cross trial，cross sub, cross session, inner trial等划分方式，不一定全用到了。
 - 实验过程中通过`tensorboard`进行了实验数据记录，便于后期导出数据，绘图等。
-- 实验后进行绘图的脚本[plot_step_value.py](../plot_step_value.py)
-- 针对dann模型和dan_mmd模型的数据预处理方式，参考[tools.py](../tools.py)脚本，将数据处理为了单个文件，(15, 3, 3394, 310)，意思是15个被试者，3个session(主要使用session1,2,3中的1)，15个trial总共3394个样本数，310=62\*5，62是电极数，5是de特征的5个频率范围。
+- 实验后进行绘图的脚本[plot_step_value.py](./plot_step_value.py)
+- [tools.py](./tools.py) 读取已打包的 DE 特征和标签。两个训练脚本要求特征形状为 `(3, 15, 3394, 310)`，依次为 session、被试、样本和特征。每个 session 的 15 个 trial 合计 3394 个样本，310 个特征对应 62 个电极和 5 个频带。实验使用第一个 session。
 
 ### 跨被试结果分析
 
-- 从当前方法对比图来看，ConformerLite 的跨被试平均准确率约为 0.619 ± 0.068，明显低于 DANN 的 0.856 ± 0.059 和 DAN_MMD 的 0.879 ± 0.052。
+- 在本次实验记录中，ConformerLite 的跨被试平均准确率约为 0.619 ± 0.068，明显低于 DANN 的 0.856 ± 0.059 和 DAN_MMD 的 0.879 ± 0.052。
 - 这说明：在 SEED 的跨被试场景下，直接使用原始时序的 ConformerLite 泛化能力较弱，模型容易受到被试间差异影响；而基于 DE 特征的域适应方法能显著缓解这种跨域偏移。
-- DANN 和 DAN_MMD 都能把准确率提升到 85% 以上，说明“特征对齐”比单纯加深网络结构更关键。
+- DANN 和 DAN_MMD 在训练中用到了无标签目标域特征，输入也换成了 DE。要单独衡量对齐方法的效果，还需要固定输入和网络结构做消融。
 - 在这组三种方法里，DAN_MMD 的平均准确率略高于 DANN，且标准差更小，说明 MMD 对齐在当前设置下表现出更好的稳定性和一致性。
 - 需要注意的是，这一结论主要针对当前 SEED、session1 和当前训练策略，不宜直接推广到所有 EEG 数据集和所有划分协议。
 
